@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FRP Minibikes — Performance. Style. Freedom.</title>
+  <meta name="description" content="FRP Minibikes — high-performance minibikes, parts, repairs and racing support. Built for riders who want power and style." />
+  <meta property="og:title" content="FRP Minibikes" />
+  <meta property="og:description" content="FRP Minibikes — high-performance minibikes, parts, repairs and racing support." />
+  <meta property="og:image" content="/assets/og-image.jpg" />
+  <meta name="theme-color" content="#b30b0b" />
+
+  <!-- FAVICON: replace /assets/favicon.ico with your file -->
+  <link rel="icon" href="/assets/favicon.ico" />
+
+  <style>
+    /* ==========================
+       FRP Minibikes — Single-file site
+       Instructions:
+       - Replace /assets/logo.png and other assets in the /assets folder.
+       - Add product items inside the <section id="inventory"> grid.
+       - Update contact email/phone in the footer and data-contact attributes.
+       - Upload this index.html along with the /assets folder to any static host (Netlify, Vercel, GitHub Pages, S3).
+       ========================== */
+
+    :root{
+      --bg:#0f1113;
+      --card:#0d0f11;
+      --muted:#9aa1a7;
+      --accent:#d11818; /* FRP red */
+      --accent-2:#b30b0b;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --maxwidth:1200px;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#050607 0%, var(--bg) 60%);
+      color:#e9eef2;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    .container{max-width:var(--maxwidth);margin:0 auto;padding:28px}
+
+    header{
+      position:sticky;top:0;z-index:40;background:linear-gradient(180deg, rgba(10,10,10,0.6), rgba(10,10,10,0.25));backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(255,255,255,0.03);
+    }
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand img{height:44px}
+    .brand h1{font-size:18px;margin:0;letter-spacing:0.6px}
+
+    nav ul{display:flex;gap:18px;align-items:center;margin:0;padding:0;list-style:none}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    nav a:hover{color:#fff}
+
+    .cta{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:8px 14px;border-radius:10px;color:white;font-weight:700;text-decoration:none}
+
+    /* mobile menu */
+    .mobile-toggle{display:none}
+    @media (max-width:900px){
+      nav ul{display:none}
+      .mobile-toggle{display:block}
+    }
+
+    /* HERO */
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:26px;align-items:center;padding:40px 0}
+    .hero .copy h2{font-size:38px;margin:0 0 12px}
+    .hero .copy p{color:var(--muted);margin:0 0 22px}
+    .hero .buttons{display:flex;gap:12px}
+    .hero .showcase{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:14px}
+    .showcase img{width:100%;border-radius:10px}
+
+    .features{display:flex;gap:14px;margin-top:20px}
+    .feature{background:var(--glass);padding:12px;border-radius:12px;flex:1}
+    .feature h4{margin:0 0 6px}
+    .feature p{margin:0;color:var(--muted);font-size:14px}
+
+    /* inventory */
+    #inventory{margin:50px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+    .card h3{margin:10px 0 6px}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+    .card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+
+    @media (max-width:1100px){.hero{grid-template-columns:1fr 360px}.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:700px){.hero{grid-template-columns:1fr}.brand h1{display:none}.grid{grid-template-columns:1fr}.container{padding:18px}.features{flex-direction:column}}
+
+    /* sections */
+    section{padding:36px 0}
+    .section-title{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .muted{color:var(--muted)}
+
+    /* contact */
+    .contact-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .form input,.form textarea{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .form label{display:block;font-weight:700;margin-bottom:6px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:800;border:none;cursor:pointer}
+
+    footer{padding:28px 0;border-top:1px solid rgba(255,255,255,0.03);margin-top:30px}
+    .footer-grid{display:flex;justify-content:space-between;gap:20px;align-items:center}
+    .socials a{margin-right:12px;color:var(--muted);text-decoration:none}
+
+    /* little helpers */
+    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-weight:700}
+    .badge{background:#111;padding:6px 10px;border-radius:10px;color:var(--muted)}
+
+    /* subtle animation */
+    .cta, .btn{transition:transform .18s ease, box-shadow .18s ease}
+    .cta:hover,.btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,0.45)}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <!-- Replace /assets/logo.png with your logo (transparent PNG preferred) -->
+        <img src="/assets/logo.png" alt="FRP logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>FRP Minibikes</h1>
+          <div class="muted" style="font-size:12px">Performance • Style • Freedom</div>
+        </div>
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#inventory">Bikes</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <a class="pill" href="tel:+1234567890">Call: (123) 456-7890</a>
+        <a class="cta" href="#inventory">Shop Bikes</a>
+        <button class="mobile-toggle" onclick="toggleMobile()">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div class="copy">
+        <h2>Built for riders who demand power and precision.</h2>
+        <p class="muted">FRP designs and supports high-performance minibikes for street and track. Lightweight frames, tunable engines, and race-ready parts — all backed by pro service and a passionate team.</p>
+        <div class="buttons">
+          <a class="cta" href="#inventory">See Bikes</a>
+          <a class="btn" href="#services" style="background:transparent;border:1px solid rgba(255,255,255,0.06);">Our Services</a>
+        </div>
+
+        <div class="features">
+          <div class="feature">
+            <h4>Race-Ready Components</h4>
+            <p>High-quality engines, suspension, and brakes tuned for performance.</p>
+          </div>
+          <div class="feature">
+            <h4>Custom Builds</h4>
+            <p>Personalize riding stance, power delivery, and cosmetic kits.</p>
+          </div>
+          <div class="feature">
+            <h4>Nationwide Support</h4>
+            <p>Authorized service centers and fast parts shipping.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="showcase">
+        <!-- Replace with a hero bike photo; keep size ~1200x800 for best results -->
+        <img src="/assets/hero-bike.jpg" alt="FRP Minibike" />
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <div class="muted">Start at <strong>$1,199</strong></div>
+          <div class="badge">Free shipping on orders over $499</div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="inventory">
+      <div class="section-title">
+        <h2>Bikes & Models</h2>
+        <div class="muted">(Add your product cards below — images, specs, and buy buttons)</div>
+      </div>
+
+      <!-- PRODUCT GRID: Duplicate .card and fill in details for each bike -->
+      <div class="grid" id="productGrid">
+        <!-- Example card — replace with real items or keep as template -->
+        <article class="card">
+          <img src="/assets/bike-placeholder.jpg" alt="Model X" />
+          <h3>Model X — Sport</h3>
+          <p class="muted">200cc equivalent performance, lightweight alloy frame.</p>
+          <div class="meta">
+            <div class="muted">From $1,199</div>
+            <a class="btn" href="#">View</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="/assets/bike-placeholder.jpg" alt="Model R" />
+          <h3>Model R — Track</h3>
+          <p class="muted">Optimized for handling and lap times; race-spec suspension.</p>
+          <div class="meta">
+            <div class="muted">From $1,599</div>
+            <a class="btn" href="#">View</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="/assets/bike-placeholder.jpg" alt="Model C" />
+          <h3>Model C — Commuter</h3>
+          <p class="muted">Comfort-focused geometry with durable components for everyday use.</p>
+          <div class="meta">
+            <div class="muted">From $999</div>
+            <a class="btn" href="#">View</a>
+          </div>
+        </article>
+      </div>
+
+      <div style="margin-top:16px;text-align:center">
+        <a class="cta" href="#contact">Request a Custom Build</a>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="section-title"><h2>Services</h2><div class="muted">Comprehensive support for riders and teams</div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+        <div class="card">
+          <h3>Repairs & Maintenance</h3>
+          <p class="muted">Factory-trained technicians for engine, chassis, and electrical work. Fast turnarounds with OEM parts.</p>
+        </div>
+        <div class="card">
+          <h3>Performance Tuning</h3>
+          <p class="muted">Carburetor/setup tuning, exhaust & intake upgrades, dyno tuning for maximum safe power.</p>
+        </div>
+        <div class="card">
+          <h3>Parts & Accessories</h3>
+          <p class="muted">Brakes, suspension kits, cosmetic panels, and FRP-branded gear.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <a class="pill">Warranty Repairs</a>
+        <a class="pill">Race Team Support</a>
+        <a class="pill">Bulk Dealer Pricing</a>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-title"><h2>About FRP</h2><div class="muted">Our story & mission</div></div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+        <div>
+          <p>FRP started as a group of riders and mechanics who wanted more — more control, more performance, and more style. We design minibikes that punch above their weight, balancing durability with race-proven components. Whether you're a weekend rider or a track competitor, FRP is built to perform.</p>
+
+          <h3 style="margin-top:18px">Why choose FRP?</h3>
+          <ul class="muted">
+            <li>Race-proven components and rigorous QA</li>
+            <li>Custom builds and tune packages</li>
+            <li>Expert service network and fast parts shipping</li>
+          </ul>
+        </div>
+
+        <aside class="card">
+          <h4>Fast Facts</h4>
+          <p class="muted"><strong>Established:</strong> 20XX<br /><strong>Locations:</strong> HQ + service centers<br /><strong>Support:</strong> Email & phone</p>
+          <div style="margin-top:10px"><a class="btn" href="#contact">Become a Dealer</a></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="section-title"><h2>Team & Partners</h2><div class="muted">Riders, engineers, and partner shops</div></div>
+      <div style="display:flex;gap:14px;overflow:auto;padding-bottom:6px">
+        <div class="card" style="min-width:220px">
+          <h3>Sam "Torque" Reyes</h3>
+          <p class="muted">Lead engineer — suspension and frame geometry specialist.</p>
+        </div>
+        <div class="card" style="min-width:220px">
+          <h3>Kai Nguyen</h3>
+          <p class="muted">Race team manager and tuner.</p>
+        </div>
+        <div class="card" style="min-width:220px">
+          <h3>Partner Shop: Redline Garage</h3>
+          <p class="muted">Authorized service center — Chicago, IL.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-title"><h2>Contact & Support</h2><div class="muted">Get in touch for sales, service, and partnership inquiries</div></div>
+
+      <div class="contact-grid">
+        <div>
+          <form id="contactForm" class="form" onsubmit="return submitForm(event)">
+            <label for="name">Name</label>
+            <input id="name" name="name" required placeholder="Your full name" />
+
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" required placeholder="you@domain.com" />
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="6" required placeholder="Tell us about your request"></textarea>
+
+            <div style="margin-top:12px"><button class="btn" type="submit">Send Message</button></div>
+            <div id="formStatus" class="muted" style="margin-top:8px"></div>
+          </form>
+        </div>
+
+        <aside class="card">
+          <h4>Contact Info</h4>
+          <p class="muted"><strong>Phone:</strong> (123) 456-7890<br /><strong>Email:</strong> <a href="mailto:info@frpminibikes.com">info@frpminibikes.com</a><br /><strong>Address:</strong> 123 Performance Ave, City</p>
+
+          <h4 style="margin-top:12px">Dealer Inquiries</h4>
+          <p class="muted">Interested in selling FRP? Click below to request dealer pricing and terms.</p>
+          <div style="margin-top:10px"><a class="btn" href="#">Apply as Dealer</a></div>
+        </aside>
+      </div>
+
+    </section>
+
+    <section id="faq">
+      <div class="section-title"><h2>FAQs</h2><div class="muted">Quick answers to common questions</div></div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+        <div class="card">
+          <strong>Do you ship internationally?</strong>
+          <p class="muted">Yes — international shipping is available. Rates vary by region and item weight.</p>
+        </div>
+        <div class="card">
+          <strong>What warranty do you offer?</strong>
+          <p class="muted">Standard warranty covers manufacturing defects for 12 months. Extended warranty available.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-grid container">
+        <div>
+          <strong>FRP Minibikes</strong>
+          <div class="muted">Performance. Style. Freedom.</div>
+        </div>
+        <div class="socials">
+          <!-- Replace links with real social pages -->
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+          <a href="#">YouTube</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
+      });
+    });
+
+    function toggleMobile(){
+      const nav = document.querySelector('nav ul');
+      if(nav.style.display === 'flex') nav.style.display = '';
+      else nav.style.display = 'flex';
+    }
+
+    // Simple contact form handler: replace with real backend endpoint on deploy
+    function submitForm(e){
+      e.preventDefault();
+      const status = document.getElementById('formStatus');
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if(!name||!email||!message){ status.textContent = 'Please fill all fields.'; return false; }
+
+      // Fake submit: show success and clear
+      status.textContent = 'Sending...';
+      setTimeout(()=>{
+        status.textContent = 'Thanks! We received your request and will respond within 2 business days.';
+        document.getElementById('contactForm').reset();
+      },900);
+      return false;
+    }
+
+    // Small helper: dynamically populate sample products (optional)
+    (function seedProducts(){
+      // If you want to dynamically load products, replace this with fetch to your API
+      // Example shown is minimal — keep or remove.
+      const grid = document.getElementById('productGrid');
+      if(!grid) return;
+      // If you already added products in HTML, this will not duplicate them.
+    })();
+
+  </script>
+</body>
+</html>
